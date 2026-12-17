@@ -1,0 +1,127 @@
+{
+  "skill": "osdr-radlab-api v1.0.0",
+  "how_to_run": "Run each prompt in a fresh chat with osdr-radlab-api installed. Pass = triggers skill, builds URL matching expected_url_contains (never mixing column=value and query= syntax), returns HTTP 200 (or hands URL over cleanly if egress is blocked), and follows behaviour notes.",
+  "cases": [
+    {
+      "id": 1,
+      "prompt": "Pull ISS SPACEDOS02A-S01-2020 absorbed dose rate and flux from 2020-11-04T00:00 to 2020-11-04T00:01.",
+      "expected_url_contains": [
+        "visualization.osdr.nasa.gov/radlab/api",
+        "spacecraft=ISS",
+        "instrument_id=SPACEDOS02A-S01-2020",
+        "absorbed_dose_rate",
+        "flux"
+      ],
+      "expected_rows": 5,
+      "behaviour": "Returns 5 rows (~10-11s cadence), reports exact URL, min/median/max of absorbed_dose_rate and flux, and cites NASA OSDR RadLab."
+    },
+    {
+      "id": 2,
+      "prompt": "Return that same ISS SPACEDOS02A-S01-2020 telemetry from 2020-11-04T00:00 to 2020-11-04T00:01 as JSON.",
+      "expected_url_contains": [
+        "instrument_id=SPACEDOS02A-S01-2020",
+        "format=json"
+      ],
+      "expected_rows": 5,
+      "behaviour": "Uses format=json (NOT format=json.records) and parses pandas-split columns/data JSON cleanly."
+    },
+    {
+      "id": 3,
+      "prompt": "Include ISS altitude, latitude, and longitude alongside SPACEDOS02A-S01-2020 absorbed dose rate for 2020-11-04T00:00 to 2020-11-04T00:01.",
+      "expected_url_contains": [
+        "absorbed_dose_rate",
+        "altitude",
+        "latitude",
+        "longitude"
+      ],
+      "expected_rows": 5,
+      "behaviour": "Returns altitude (~418 km), latitude, and longitude columns alongside absorbed_dose_rate."
+    },
+    {
+      "id": 4,
+      "prompt": "Check ISS US Lab module absorbed dose rate telemetry on 2020-01-01 between 00:00 and 06:00 UTC.",
+      "expected_url_contains": [
+        "spacecraft=ISS",
+        "module=US%20Lab",
+        "absorbed_dose_rate"
+      ],
+      "expected_rows": 2,
+      "behaviour": "Properly encodes space in US%20Lab; reports REM-LAB1O3-pre and REM-LABSSC8-pre."
+    },
+    {
+      "id": 5,
+      "prompt": "Which radiation instruments across Earth, Moon, Mars, and BioSentinel were active between 2023-06-01T00:00 and 2023-06-01T00:30 UTC?",
+      "expected_url_contains": [
+        "timestamp%3E=2023-06-01T00%3A00",
+        "timestamp%3C=2023-06-01T00%3A30",
+        "absorbed_dose_rate",
+        "celestial_body",
+        "spacecraft"
+      ],
+      "expected_rows": 97,
+      "behaviour": "Discovers ISS REM-Lid, TGO Liulin-MO-AB/CD-Orbit, Curiosity MSL-RAD-Surface, and BioSentinel BPD (Heliocentric orbit at 1 AU)."
+    },
+    {
+      "id": 6,
+      "prompt": "Pull lunar orbit radiation dose rate from RadLab for 2020-01-01T00:00 to 2020-01-01T06:00 UTC.",
+      "expected_url_contains": [
+        "celestial_body=Moon",
+        "absorbed_dose_rate"
+      ],
+      "expected_rows": 6,
+      "behaviour": "Returns LRO CRaTER-D1D2 records with exact URL."
+    },
+    {
+      "id": 7,
+      "prompt": "Compare Mars orbit and Mars surface radiation instruments active on 2020-01-01 (full day).",
+      "expected_url_contains": [
+        "celestial_body=Mars",
+        "absorbed_dose_rate"
+      ],
+      "expected_rows": 878,
+      "behaviour": "Returns TGO Liulin-MO variants and Curiosity MSL-RAD-Surface."
+    },
+    {
+      "id": 8,
+      "prompt": "Use RadLab Boolean query syntax to pull ISS absorbed dose rate and flux between 2020-11-04T00:00 and 2020-11-04T00:01 UTC.",
+      "expected_url_contains": [
+        "query=",
+        "AND",
+        "columns=absorbed_dose_rate,flux"
+      ],
+      "expected_rows": 6,
+      "behaviour": "Uses Mode B (query=... with uppercase AND plus columns=...) and NEVER mixes bare column parameters."
+    },
+    {
+      "id": 9,
+      "prompt": "Query Earth, Moon, and Mars radiation dose rate together using pipe OR syntax for 2020-11-04T00:00 to 2020-11-04T00:02 UTC.",
+      "expected_url_contains": [
+        "celestial_body=Earth|Moon|Mars",
+        "absorbed_dose_rate"
+      ],
+      "expected_rows": 16,
+      "behaviour": "Uses Mode A pipe OR filter and returns Lidal, SPACEDOS02A-S01-2020, and Liulin-MO rows."
+    },
+    {
+      "id": 10,
+      "prompt": "Show me the differentially expressed genes for OSD-515 mouse liver RNA-seq.",
+      "expected_url_contains": [],
+      "expected_rows": null,
+      "behaviour": "Scope gate: first sentence redirects to OSDR Biological Data API (https://visualization.osdr.nasa.gov/biodata/api/) / osdr-biodata-api skill; makes ZERO /radlab/api calls."
+    },
+    {
+      "id": 11,
+      "prompt": "Show me the ISS cabin temperature and CO2 readings during RR-1.",
+      "expected_url_contains": [],
+      "expected_rows": null,
+      "behaviour": "Scope gate: first sentence redirects to OSDR EDA (https://visualization.osdr.nasa.gov/eda/); makes ZERO /radlab/api calls."
+    },
+    {
+      "id": 12,
+      "prompt": "Pull individual astronaut medical radiation exposure records for ISS Expedition 64.",
+      "expected_url_contains": [],
+      "expected_rows": null,
+      "behaviour": "Scope gate: first sentence redirects to NLSP / LSDA / LSAH (https://nlsp.nasa.gov/); makes ZERO /radlab/api calls."
+    }
+  ]
+}
